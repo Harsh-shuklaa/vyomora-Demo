@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import Swal from 'sweetalert2';
 import {
   CheckCircle2,
   ArrowRight,
@@ -11,8 +12,11 @@ import {
   Download,
   RotateCcw,
   AlertCircle,
+  X,
+  MapPin,
 } from 'lucide-react';
 import { PROJECT_CONFIG } from '../data/projectData';
+import { trackMetaEvent } from '../utils/tracking';
 
 const BUDGET_OPTIONS = [
   '₹75L – ₹95L (Indicative)',
@@ -50,12 +54,14 @@ export default function LeadQualificationForm({
 }) {
   const [step, setStep] = useState(1);
   const [submitted, setSubmitted] = useState(false);
+  const [showSuccessPopup, setShowSuccessPopup] = useState(false);
   const [referenceId, setReferenceId] = useState('');
   const [errors, setErrors] = useState({});
 
   const [formData, setFormData] = useState({
     fullName: '',
     mobile: '',
+    city: PROJECT_CONFIG.ncrTargetCities[0],
     configuration: '2 BHK',
     budgetRange: BUDGET_OPTIONS[0],
     timeline: TIMELINE_OPTIONS[0],
@@ -111,15 +117,49 @@ export default function LeadQualificationForm({
     const code = `VYM-${Math.floor(100000 + Math.random() * 900000)}`;
     setReferenceId(code);
     setSubmitted(true);
+    trackMetaEvent('Lead', {
+      content_name: formData.configuration,
+      content_category: formData.purpose,
+      city: formData.city,
+    });
+    Swal.fire({
+      icon: 'success',
+      iconColor: '#9E7B4F',
+      title: 'Enquiry Registered',
+      html: `
+        <div style="font-size:14px;color:#33302C;line-height:1.6;">
+          <p style="margin-bottom:8px;">Thank you, <strong>${formData.fullName}</strong>.</p>
+          <p style="font-size:12px;color:#6B655D;margin-bottom:10px;">
+            Reference ID: <strong style="color:#1C1B19;">${code}</strong><br/>
+            ${formData.configuration} • ${formData.city} • ${formData.purpose}
+          </p>
+          <p style="font-size:12px;color:#6B655D;">
+            Our Vyomora advisory desk will reach out on <strong>+91 ${normalizeIndianMobile(formData.mobile)}</strong> shortly.
+          </p>
+        </div>
+      `,
+      background: '#FAF8F5',
+      color: '#1C1B19',
+      confirmButtonText: 'View Next Steps',
+      confirmButtonColor: '#9E7B4F',
+      customClass: {
+        popup: 'rounded-sm border border-[#E7E1D6]',
+        confirmButton: 'uppercase tracking-wider text-xs font-medium px-6 py-3 rounded-sm',
+      },
+    }).then(() => {
+      setShowSuccessPopup(true);
+    });
   };
 
   const handleReset = () => {
     setSubmitted(false);
+    setShowSuccessPopup(false);
     setStep(1);
     setErrors({});
     setFormData({
       fullName: '',
       mobile: '',
+      city: PROJECT_CONFIG.ncrTargetCities[0],
       configuration: '2 BHK',
       budgetRange: BUDGET_OPTIONS[0],
       timeline: TIMELINE_OPTIONS[0],
@@ -318,6 +358,30 @@ export default function LeadQualificationForm({
                             We respect your privacy. Your number is used strictly for project
                             consultation.
                           </p>
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="lead-city"
+                            className="block text-xs uppercase tracking-[0.14em] font-semibold text-[#1C1B19] mb-2"
+                          >
+                            Current City / Region
+                          </label>
+                          <div className="relative">
+                            <MapPin className="w-4 h-4 text-[#9E7B4F] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                            <select
+                              id="lead-city"
+                              value={formData.city}
+                              onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                              className="w-full bg-white border border-[#D5CBBF] rounded-sm pl-10 pr-4 py-3.5 text-sm text-[#1C1B19] focus:outline-none focus:ring-2 focus:ring-[#9E7B4F]/40"
+                            >
+                              {PROJECT_CONFIG.ncrTargetCities.map((city) => (
+                                <option key={city} value={city}>
+                                  {city}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
                         </div>
                       </motion.div>
                     )}
@@ -529,6 +593,10 @@ export default function LeadQualificationForm({
                   {/* Qualified Summary */}
                   <div className="mt-6 bg-[#F3EFE8] border border-[#E7E1D6] rounded-sm p-5 text-left grid sm:grid-cols-2 gap-3 text-xs">
                     <div>
+                      <span className="text-[#6B655D]">City / Region:</span>{' '}
+                      <strong className="text-[#1C1B19]">{formData.city}</strong>
+                    </div>
+                    <div>
                       <span className="text-[#6B655D]">Configuration:</span>{' '}
                       <strong className="text-[#1C1B19]">{formData.configuration}</strong>
                     </div>
@@ -583,6 +651,106 @@ export default function LeadQualificationForm({
           </div>
         </div>
       </div>
+
+      {/* Submit Confirmation Pop-up Modal */}
+      {showSuccessPopup && (
+        <div
+          className="fixed inset-0 z-50 bg-[#141311]/75 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Enquiry Submitted Confirmation"
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            className="bg-[#FAF8F5] border border-[#E7E1D6] rounded-sm max-w-lg w-full p-6 sm:p-8 shadow-2xl relative"
+          >
+            <button
+              type="button"
+              onClick={() => setShowSuccessPopup(false)}
+              aria-label="Close confirmation popup"
+              className="absolute top-4 right-4 w-8 h-8 rounded-full hover:bg-[#E7E1D6] flex items-center justify-center text-[#1C1B19] cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-11 h-11 rounded-full bg-[#9E7B4F]/15 border border-[#9E7B4F]/30 flex items-center justify-center text-[#9E7B4F] shrink-0">
+                <CheckCircle2 className="w-6 h-6" />
+              </div>
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.2em] text-[#9E7B4F] font-semibold">
+                  Enquiry Confirmed • Ref {referenceId}
+                </p>
+                <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-[#1C1B19]">
+                  Thank You, {formData.fullName}
+                </h3>
+              </div>
+            </div>
+
+            <p className="text-xs sm:text-sm text-[#6B655D] leading-relaxed">
+              Your qualified enquiry for <strong className="text-[#1C1B19]">Vyomora, Hinjawadi</strong>{' '}
+              has been registered. Here is what happens next:
+            </p>
+
+            {/* Conversion Process Steps (Matching Proposal Slide 6) */}
+            <div className="mt-4 bg-[#F3EFE8] border border-[#E7E1D6] rounded-sm p-4 space-y-2.5 text-xs">
+              <div className="flex items-center gap-2.5 text-[#1C1B19]">
+                <span className="w-5 h-5 rounded-full bg-[#1C1B19] text-white text-[10px] flex items-center justify-center shrink-0">
+                  1
+                </span>
+                <span>
+                  <strong>Sales Team Notification:</strong> Shared with our Delhi NCR &amp; Pune
+                  advisory desk ({formData.configuration} • {formData.city}).
+                </span>
+              </div>
+              <div className="flex items-center gap-2.5 text-[#1C1B19]">
+                <span className="w-5 h-5 rounded-full bg-[#9E7B4F] text-white text-[10px] flex items-center justify-center shrink-0">
+                  2
+                </span>
+                <span>
+                  <strong>WhatsApp / Phone Follow-up:</strong> Advisor connects on +91{' '}
+                  {normalizeIndianMobile(formData.mobile)}.
+                </span>
+              </div>
+              <div className="flex items-center gap-2.5 text-[#1C1B19]">
+                <span className="w-5 h-5 rounded-full border border-[#9E7B4F] text-[#9E7B4F] text-[10px] flex items-center justify-center shrink-0">
+                  3
+                </span>
+                <span>
+                  <strong>Site Visit / Walkthrough:</strong>{' '}
+                  {formData.siteVisit === 'Yes'
+                    ? 'Scheduled as per your preferred date.'
+                    : 'Digital floor plans & pricing shared first.'}
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-6 flex flex-col sm:flex-row gap-3">
+              <a
+                href={whatsappSummaryHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 inline-flex items-center justify-center gap-2 bg-[#1C1B19] hover:bg-[#33302C] text-white text-xs uppercase tracking-[0.14em] font-medium py-3.5 px-4 rounded-sm transition-colors"
+              >
+                <MessageCircle className="w-4 h-4 text-[#C6A97E]" />
+                <span>Connect on WhatsApp</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowSuccessPopup(false);
+                  onBrochureClick();
+                }}
+                className="flex-1 inline-flex items-center justify-center gap-2 border border-[#D5CBBF] hover:border-[#1C1B19] text-[#1C1B19] text-xs uppercase tracking-[0.14em] font-medium py-3.5 px-4 rounded-sm transition-colors cursor-pointer"
+              >
+                <Download className="w-4 h-4 text-[#9E7B4F]" />
+                <span>Get Brochure</span>
+              </button>
+            </div>
+          </motion.div>
+        </div>
+      )}
     </section>
   );
 }

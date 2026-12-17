@@ -8,6 +8,15 @@ export const PROJECT_CONFIG = {
   targetAudienceNote: 'Curated Advisory for Delhi NCR & Pan-India Homebuyers',
   reraNumber: 'PR1260002600999',
   reraWebsite: 'https://maharera.maharashtra.gov.in/',
+  metaPixelId: 'YOUR_META_PIXEL_ID',
+  ncrTargetCities: [
+    'Delhi',
+    'Gurugram',
+    'Noida / Greater Noida',
+    'Faridabad',
+    'Ghaziabad',
+    'Pune / Other',
+  ],
   contact: {
     // Configurable placeholder contact details for agency demo
     phoneDisplay: '+91 98110 00000',

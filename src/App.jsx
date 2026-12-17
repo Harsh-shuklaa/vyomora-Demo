@@ -10,6 +10,7 @@ import LeadQualificationForm from './components/LeadQualificationForm';
 import FloatingActions from './components/FloatingActions';
 import Footer from './components/Footer';
 import { ResidenceModal, BrochureModal } from './components/Modals';
+import { trackMetaEvent } from './utils/tracking';
 
 export default function App() {
   const [selectedResidence, setSelectedResidence] = useState(null);
@@ -48,7 +49,10 @@ export default function App() {
         <ProjectOverview onEnquireClick={() => scrollToEnquiry()} />
 
         <ResidencesSection
-          onViewDetails={(res) => setSelectedResidence(res)}
+          onViewDetails={(res) => {
+            setSelectedResidence(res);
+            trackMetaEvent('ViewContent', { content_name: res.name });
+          }}
           onEnquireResidence={(cfg) => scrollToEnquiry({ config: cfg })}
         />
 

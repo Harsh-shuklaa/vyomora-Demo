@@ -1,5 +1,6 @@
 import { Phone, MessageCircle } from 'lucide-react';
 import { PROJECT_CONFIG } from '../data/projectData';
+import { trackMetaEvent } from '../utils/tracking';
 
 export default function FloatingActions() {
   const whatsappUrl = `https://wa.me/${
@@ -11,6 +12,7 @@ export default function FloatingActions() {
       {/* Direct Phone Call */}
       <a
         href={PROJECT_CONFIG.contact.phoneHref}
+        onClick={() => trackMetaEvent('Contact', { method: 'phone' })}
         aria-label="Call Vyomora Property Advisory"
         className="group flex items-center gap-2.5 bg-[#1C1B19] hover:bg-[#33302C] text-white px-4 py-3 rounded-full shadow-lg border border-white/15 transition-all"
       >
@@ -23,6 +25,7 @@ export default function FloatingActions() {
       {/* WhatsApp Enquiry */}
       <a
         href={whatsappUrl}
+        onClick={() => trackMetaEvent('Contact', { method: 'whatsapp' })}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Enquire on WhatsApp"
