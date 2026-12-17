@@ -10,7 +10,7 @@ export const PROJECT_CONFIG = {
   reraWebsite: 'https://maharera.maharashtra.gov.in/',
   metaPixelId: 'YOUR_META_PIXEL_ID',
   // Paste your deployed Google Apps Script Web App URL here to sync leads to Google Sheets
-  googleSheetWebhookUrl: '',
+  googleSheetWebhookUrl: 'https://script.google.com/macros/s/AKfycbwfzIIumnfT3-HTvF-_an7PVS6vN71CR1-U1c3ti9wV0BedM0Yqfaq3r3SHT0_8A31U/exec',
   ncrTargetCities: [
     'Delhi',
     'Gurugram',
