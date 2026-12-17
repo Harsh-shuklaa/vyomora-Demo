@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { PROJECT_CONFIG } from '../data/projectData';
 import { trackMetaEvent } from '../utils/tracking';
+import { syncQualifiedLead } from '../utils/leadSync';
 
 const BUDGET_OPTIONS = [
   '₹75L – ₹95L (Indicative)',
@@ -117,6 +118,18 @@ export default function LeadQualificationForm({
     const code = `VYM-${Math.floor(100000 + Math.random() * 900000)}`;
     setReferenceId(code);
     setSubmitted(true);
+    syncQualifiedLead({
+      referenceId: code,
+      ...formData,
+      mobile: `+91 ${normalizeIndianMobile(formData.mobile)}`,
+      triggerSource: 'Inline Qualification Form',
+      submittedAt: new Date().toISOString(),
+    });
+    try {
+      sessionStorage.setItem('vyomora_auto_popup_shown', 'true');
+    } catch {
+      // Ignore storage errors
+    }
     trackMetaEvent('Lead', {
       content_name: formData.configuration,
       content_category: formData.purpose,
