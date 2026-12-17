@@ -21,6 +21,14 @@ export async function syncQualifiedLead(entry) {
   if (!webhookUrl) return { syncedToSheet: false };
 
   try {
+    // Prefix leading '+' with an apostrophe so Google Sheets stores mobile as plain text (no formula #ERROR!)
+    const sheetPayload = {
+      ...entry,
+      mobile: entry.mobile?.startsWith('+') ? `'${entry.mobile}` : entry.mobile,
+      city: entry.city || 'Delhi NCR',
+      siteVisit: entry.siteVisit || 'Yes',
+    };
+
     // Use no-cors + text/plain so Google Apps Script Web App accepts cross-origin POSTs cleanly
     await fetch(webhookUrl, {
       method: 'POST',
@@ -28,7 +36,7 @@ export async function syncQualifiedLead(entry) {
       headers: {
         'Content-Type': 'text/plain;charset=utf-8',
       },
-      body: JSON.stringify(entry),
+      body: JSON.stringify(sheetPayload),
     });
     return { syncedToSheet: true };
   } catch {

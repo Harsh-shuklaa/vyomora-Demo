@@ -66,25 +66,28 @@ export default function EnquiryModal({
   const [formData, setFormData] = useState({
     fullName: '',
     mobile: '',
+    city: PROJECT_CONFIG.ncrTargetCities[0],
     configuration: initialConfig || '2 BHK',
     budgetRange: BUDGET_OPTIONS[0],
     timeline: TIMELINE_OPTIONS[0],
     purpose: initialPurpose || 'Self-use',
+    siteVisit: triggerSource === 'Book a Site Visit' ? 'Yes' : 'Yes',
   });
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedRef, setSubmittedRef] = useState(null);
 
-  // Sync preselected config when modal opens from specific CTA
+  // Sync preselected config and site visit intent when modal opens
   useEffect(() => {
     if (open) {
       setFormData((prev) => ({
         ...prev,
         configuration: initialConfig || prev.configuration,
+        siteVisit: triggerSource === 'Book a Site Visit' ? 'Yes' : prev.siteVisit,
       }));
       setErrors({});
     }
-  }, [open, initialConfig]);
+  }, [open, initialConfig, triggerSource]);
 
   // Prevent background scroll & support Escape key
   useEffect(() => {
@@ -398,6 +401,52 @@ export default function EnquiryModal({
                           </option>
                         ))}
                       </select>
+                    </div>
+                  </div>
+
+                  {/* City & Site Visit */}
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    <div>
+                      <label
+                        htmlFor="modal-city"
+                        className="block text-[11px] uppercase tracking-[0.14em] font-semibold text-[#1C1B19] mb-1.5"
+                      >
+                        City / Region
+                      </label>
+                      <select
+                        id="modal-city"
+                        value={formData.city}
+                        onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                        className="w-full bg-white border border-[#D5CBBF] rounded-sm px-3 py-2.5 text-xs text-[#1C1B19] focus:outline-none focus:ring-2 focus:ring-[#9E7B4F]/40"
+                      >
+                        {PROJECT_CONFIG.ncrTargetCities.map((c) => (
+                          <option key={c} value={c}>
+                            {c}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <span className="block text-[11px] uppercase tracking-[0.14em] font-semibold text-[#1C1B19] mb-1.5">
+                        Site Visit Interest
+                      </span>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {['Yes', 'No'].map((sv) => (
+                          <button
+                            key={sv}
+                            type="button"
+                            onClick={() => setFormData({ ...formData, siteVisit: sv })}
+                            className={`py-2 text-xs font-medium rounded-sm border transition-colors cursor-pointer ${
+                              formData.siteVisit === sv
+                                ? 'bg-[#1C1B19] text-white border-[#1C1B19]'
+                                : 'bg-white text-[#33302C] border-[#D5CBBF] hover:border-[#9E7B4F]'
+                            }`}
+                          >
+                            {sv === 'Yes' ? 'Yes, Visit' : 'No'}
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 </div>
